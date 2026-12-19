@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="How FretFree Tuner finds the pitch of a guitar string, and the four fixes that came from testing it on a real guitar through a laptop mic.">
+    <title>Why my guitar tuner jumped an octave, and how I stopped it — Yu Chuan Oh</title>
+    <link rel="icon" href="brand/logo-mark.svg" type="image/svg+xml">
+    <link rel="icon" href="brand/logo-mark-256.png" type="image/png" sizes="256x256">
+    <link rel="apple-touch-icon" href="brand/apple-touch-icon.png">
+
+    <!-- The site moved to Vercel: send visitors of the old GitHub Pages address to the same page there -->
+    <script>
+        if (location.hostname === 'yc82628.github.io') {
+            location.replace('https://yuchuan.vercel.app' + location.pathname + location.search + location.hash);
+        }
+    </script>
+
+    <!-- Apply the saved light/dark theme before the page draws, so it never flashes dark first -->
+    <script>
+        try { if (localStorage.getItem('theme') === 'light') document.documentElement.classList.add('light'); } catch (e) {}
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&family=Chakra+Petch:wght@500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header class="header">
+        <a href="index.html" class="logo" aria-label="Yu Chuan, home"><img src="brand/logo-mark.svg" alt="" class="logo-mark" width="40" height="40"><span class="logo-text"><span class="logo-name">Yu Chuan</span><span class="logo-slogan">Mise en place for ML.</span></span></a>
+
+        <div class="header-right">
+            <nav class="navbar">
+                <a href="index.html">Home</a>
+                <a href="about.html">About Me</a>
+                <a href="projects.html">Projects</a>
+                <a href="journal.html" class="active">Journal</a>
+            </nav>
+
+            <button type="button" class="icon-btn" id="theme-toggle" aria-label="Switch to light mode">
+                <i class="fa-solid fa-moon"></i>
+            </button>
+
+            <button type="button" class="icon-btn" id="menu-icon" aria-label="Open menu" aria-expanded="false">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+        </div>
+    </header>
+
+    <section class="page-section">
+        <div class="doc">
+            <a href="journal.html" class="back-link">&larr; back to journal</a>
+
+            <h1>Why my guitar tuner jumped an octave, and how I stopped it</h1>
+
+            <div class="doc-meta">
+                <span>Dec 2026</span>
+                <span>JavaScript</span>
+                <span>Web Audio</span>
+                <span>pitch detection</span>
+                <span>3 min read</span>
+            </div>
+
+            <p class="project-pitch">A tuner has one job: tell you which note you're playing and how far off it is.
+               When I played my own guitar into a laptop mic, FretFree kept showing the low strings an octave too
+               high. This is how its pitch detection works, and the four fixes I made after testing it on a real
+               guitar.</p>
+            <p><strong>My role:</strong> a solo project.</p>
+
+            <h2>Finding the pitch with YIN</h2>
+            <p>FretFree uses YIN, a pitch detection method published in 2002. It compares a slice of sound with a
+               copy of itself shifted slightly later in time. When the shift matches one full vibration of the
+               string, the two copies line up and the difference between them drops. The first shift where it drops
+               below a threshold is the period, and the pitch is the sample rate divided by that period. A small curve
+               fit between samples makes the reading precise to under a cent.</p>
+            <p>Guitar notes are full of overtones, and the simplest method, picking the loudest frequency, often
+               grabs one of those instead of the note itself. YIN's "first dip" rule is much better at ignoring them.
+               It still wasn't enough.</p>
+            <p>Each reading looks at about 85&nbsp;ms of sound, a few vibrations of even the lowest string, around
+               60 times a second. Some laptops run their mic at 96&nbsp;kHz, so the app first brings it down to
+               48&nbsp;kHz to keep that window the same length on every device. It also turns off the call
+               processing browsers apply by default (echo cancellation, noise suppression and auto gain), which is
+               built for voices and distorts held notes.</p>
+
+            <h2>Problem 1: the fading string</h2>
+            <p>I saved every raw reading while playing my guitar into a laptop mic. On the low D string in drop D
+               tuning, <strong>821 of 1,020 readings</strong> were more than three semitones off, and every one of
+               them was exactly an octave high.</p>
+            <p>The cause is the microphone. As a low string fades, small mics lose its fundamental before its second
+               harmonic, which sits exactly an octave higher. YIN then correctly reports what's left.</p>
+            <p>The fix comes from how guitars work: a string can't jump an octave on its own, it has to be plucked
+               again. So the tuner spots each new pluck from a jump in loudness, remembers the octave it heard at the
+               start of the note, and folds any later octave jump back down until the next pluck. A median of the last
+               seven readings keeps the needle steady. On the same recording, <strong>0 of 1,015</strong> readings
+               the tuner showed were wrong.</p>
+
+            <h2>Problem 2: pick noise</h2>
+            <p>The first moment of a pluck is mostly the click of the pick, which gives a few unclear readings,
+               sometimes in the wrong octave. If one of those set the octave, the whole note would read wrong. YIN
+               also gives a clarity score for how cleanly the sound repeats, so only a reading with a clarity of 0.95
+               or more can set the octave. Until one arrives, the tuner shows nothing rather than a guess.</p>
+
+            <h2>Problem 3: the hard pluck</h2>
+            <p>Playing harder found the opposite bug. A hard pluck can make the second harmonic louder than the note
+               for the first moment. On my A string the raw reading showed 220&nbsp;Hz for about 0.3 seconds, then a
+               very clean 110&nbsp;Hz. The tuner had locked onto the wrong octave at the start, and was now "fixing"
+               the right reading.</p>
+            <p>YIN's octave mistakes go up, not down. So when three readings in a row sit an octave below the locked
+               note, and are cleaner than anything that set it, they're the real note and the tuner moves down to
+               them. That fix shipped in version 0.3.1.</p>
+
+            <h2>Problem 4: notes that faded out too early</h2>
+            <p>A gently plucked high E on a laptop mic gets very quiet within a second, and a fixed loudness gate cut
+               the reading off while the string was still ringing. The gate now follows the room instead: it sits
+               three times above the quietest recent sound, and is never stricter than the old fixed gate.</p>
+            <p>In a later session, a B string ringing on pushed the gate back up within a few seconds, and the next
+               high E faded out early again. The gate now rises 3% a second instead of 15%. Replayed on my recorded
+               sessions, that gave 3&ndash;24% more time on the right note.</p>
+
+            <h2>Turning recordings into tests</h2>
+            <p>Every bug above showed up when I played a real guitar. So the recordings became tests: the raw readings
+               from my laptop mic are saved in the repo, and a test replays them through the tuner and fails if any
+               reading it shows on a held note is more than three semitones off. You can watch the same replay, raw
+               readings against what the tuner shows, on the project page.</p>
+
+            <h2>What I learned</h2>
+            <p>The algorithm was the easy part: YIN fits in one short function. Most of the work was everything
+               around it, like the microphone, the string fading out and the pick hitting it. I only found those by
+               playing, saving what the tuner heard, and replaying it until the numbers were right.</p>
+
+            <div class="doc-links">
+                <a href="fretfree-tuner.html" class="btn primary">See FretFree Tuner</a>
+                <a href="journal.html" class="btn">All journal entries</a>
+            </div>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <div class="social-icons">
+            <a href="https://www.linkedin.com/in/yu-chuan-oh-169a3419b/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><i class="fa-brands fa-linkedin-in"></i></a>
+            <a href="https://github.com/yc82628" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><i class="fa-brands fa-github"></i></a>
+            <a href="https://x.com/YC82628" target="_blank" rel="noopener noreferrer" aria-label="X (Twitter)"><i class="fa-brands fa-x-twitter"></i></a>
+        </div>
+
+        <ul>
+            <li><a href="index.html">Home</a></li>
+            <li><a href="about.html">About Me</a></li>
+            <li><a href="index.html#services">Services</a></li>
+            <li><a href="projects.html">Projects</a></li>
+            <li><a href="journal.html">Journal</a></li>
+        </ul>
+
+        <p class="copyright">&copy; Yu Chuan Oh | All Rights Reserved</p>
+    </footer>
+
+    <script src="script.js"></script>
+    <script src="background.js"></script>
+</body>
+</html>
