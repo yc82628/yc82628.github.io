@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="FretFree Tuner: a free tuner for guitar, bass and ukulele that keeps the right octave on fading low strings.">
+    <title>FretFree Tuner — Yu Chuan Oh</title>
+    <link rel="icon" href="brand/logo-mark.svg" type="image/svg+xml">
+    <link rel="icon" href="brand/logo-mark-256.png" type="image/png" sizes="256x256">
+    <link rel="apple-touch-icon" href="brand/apple-touch-icon.png">
+
+    <!-- The site moved to Vercel: send visitors of the old GitHub Pages address to the same page there -->
+    <script>
+        if (location.hostname === 'yc82628.github.io') {
+            location.replace('https://yuchuan.vercel.app' + location.pathname + location.search + location.hash);
+        }
+    </script>
+
+    <!-- Apply the saved light/dark theme before the page draws, so it never flashes dark first -->
+    <script>
+        try { if (localStorage.getItem('theme') === 'light') document.documentElement.classList.add('light'); } catch (e) {}
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&family=Chakra+Petch:wght@500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header class="header">
+        <a href="index.html" class="logo" aria-label="Yu Chuan, home"><img src="brand/logo-mark.svg" alt="" class="logo-mark" width="40" height="40"><span class="logo-text"><span class="logo-name">Yu Chuan</span><span class="logo-slogan">Mise en place for ML.</span></span></a>
+
+        <div class="header-right">
+            <nav class="navbar">
+                <a href="index.html">Home</a>
+                <a href="about.html">About Me</a>
+                <a href="projects.html" class="active">Projects</a>
+                <a href="journal.html">Journal</a>
+            </nav>
+
+            <button type="button" class="icon-btn" id="theme-toggle" aria-label="Switch to light mode">
+                <i class="fa-solid fa-moon"></i>
+            </button>
+
+            <button type="button" class="icon-btn" id="menu-icon" aria-label="Open menu" aria-expanded="false">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+        </div>
+    </header>
+
+    <section class="page-section">
+        <div class="doc">
+            <a href="projects.html" class="back-link">&larr; back to projects</a>
+
+            <h1>FretFree Tuner</h1>
+
+            <div class="doc-meta">
+                <span>JavaScript</span>
+                <span>Web Audio</span>
+                <span>YIN pitch detection</span>
+                <span>Capacitor</span>
+                <span>GitHub Actions</span>
+            </div>
+
+            <p class="project-pitch">A free tuner for guitar, bass and ukulele, with no ads, accounts or subscriptions.
+               It runs in the browser and as an Android app, and it keeps the right octave on low strings even
+               through a laptop or phone mic.</p>
+            <p><strong>My role:</strong> a solo project. I built the pitch detection, the interface, the Android
+               build and the automated releases, and tested it on my own guitar.</p>
+
+            <div class="phone-row">
+                <img src="demos/img/fretfree-in-tune.jpg" alt="FretFree Tuner showing the A string in tune, with a green circle and the A peg lit on the headstock" width="390" height="844" loading="lazy">
+                <img src="demos/img/fretfree-too-low.jpg" alt="FretFree Tuner showing the low E string 28 cents flat, with the hint: Too low, tighten" width="390" height="844" loading="lazy">
+            </div>
+
+            <div class="try-row">
+                <a href="https://yc82628.github.io/fretfree-tuner/" class="btn primary" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-guitar"></i>Open the tuner</a>
+                <a href="https://github.com/yc82628/fretfree-tuner/releases/latest" class="btn" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-android"></i>Download for Android</a>
+            </div>
+        </div>
+
+        <!-- ===== DEMO: replays real guitar recordings (demos/fretfree.js) ===== -->
+        <div class="demo" id="fretfree-demo">
+            <div class="demo-bar">
+                <span class="demo-title">Replay: a real guitar through a laptop mic</span>
+                <button type="button" class="btn" id="ff-replay">Replay</button>
+            </div>
+
+            <div class="demo-body">
+                <div class="ff-tabs" role="group" aria-label="Choose a string"></div>
+
+                <div class="ff-readout">
+                    <div><span class="ff-label">Raw detector hears</span><span class="ff-raw">&ndash;</span></div>
+                    <div><span class="ff-label">FretFree shows</span><span class="ff-shown">&ndash;</span></div>
+                </div>
+
+                <canvas class="ff-chart" role="img" aria-label="Chart of pitch readings over time: grey and red dots are the raw detector, the line is what the tuner shows"></canvas>
+
+                <div class="ff-legend">
+                    <span><i class="dot raw"></i>raw reading</span>
+                    <span><i class="dot wrong"></i>raw reading on the wrong note</span>
+                    <span><i class="bar"></i>what the tuner shows</span>
+                </div>
+
+                <div class="ff-summary" hidden></div>
+
+                <p class="callout"><strong>Why this happens:</strong> as a low string fades, small mics lose its
+                   fundamental before its overtones, so a plain detector suddenly hears the note an octave higher.
+                   A string can't jump an octave unless it's plucked again, so the tuner remembers the octave it
+                   heard at the pluck and folds those jumps back.</p>
+            </div>
+
+            <p class="demo-note">Replays frames recorded from my guitar on a laptop mic (Edge on Windows, 96 kHz),
+               taken from the tuner's test fixtures. The raw readings come from the detector before the fix; the line
+               is the same <code>PitchTracker</code> code the app runs today. The tests fail if any reading the tuner
+               shows is more than 3 semitones off.</p>
+        </div>
+
+        <div class="doc">
+            <div class="fact-grid">
+                <div class="fact"><strong>3</strong><span>instruments (guitar, bass, ukulele) plus a chromatic mode</span></div>
+                <div class="fact"><strong>21</strong><span>tunings, from Drop D and DADGAD to 5-string bass and baritone ukulele</span></div>
+                <div class="fact"><strong>0</strong><span>wrong-octave readings shown across the real guitar recordings</span></div>
+                <div class="fact"><strong>7</strong><span>releases in 10 days, each Android app built and signed automatically</span></div>
+            </div>
+
+            <h2>How it works</h2>
+            <p><strong>Listen.</strong> The Web Audio API reads the microphone. Audio is analysed on the device and is
+               never recorded or sent anywhere.</p>
+            <p><strong>Find the pitch.</strong> The YIN algorithm compares the sound with time-shifted copies of
+               itself; the first shift where they line up is the period of the note. It handles overtone-heavy
+               guitar strings better than picking the loudest frequency.</p>
+            <p><strong>Hold the octave.</strong> A tracker remembers the octave heard at the pluck, ignores unclear
+               pick noise at the attack, and corrects hard plucks that briefly sound an octave high.</p>
+            <p><strong>Hear quiet notes.</strong> The loudness gate follows the room's background noise, so a gently
+               plucked string still reads on a laptop mic.</p>
+            <p><strong>Show it plainly.</strong> A headstock for each instrument lights up the string you're playing,
+               a needle shows how far off you are, and hints like "Too low, tighten" tell you which way to turn.
+               Hold a string in tune and a green outline closes around the note with a soft chime.</p>
+            <p><strong>Ship it.</strong> The same web app is wrapped into an Android app with Capacitor. GitHub
+               Actions builds, signs and publishes the APK for every version tag, and the web version goes to
+               GitHub Pages.</p>
+
+            <h2>What I learned</h2>
+            <p>I found the octave bugs by playing a real guitar into a laptop mic, not with clean test tones. So I
+               recorded those sessions and turned them into tests: every fix since has had to pass on real
+               recordings, not just on generated sounds.</p>
+
+            <h2>What I'd do next</h2>
+            <p>Custom tunings, so players can save their own beyond the 21 built in.</p>
+
+            <div class="doc-links">
+                <a href="https://github.com/yc82628/fretfree-tuner" class="btn primary" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-github"></i>View code on GitHub</a>
+                <a href="projects.html" class="btn">All projects</a>
+            </div>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <div class="social-icons">
+            <a href="https://www.linkedin.com/in/yu-chuan-oh-169a3419b/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><i class="fa-brands fa-linkedin-in"></i></a>
+            <a href="https://github.com/yc82628" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><i class="fa-brands fa-github"></i></a>
+            <a href="https://x.com/YC82628" target="_blank" rel="noopener noreferrer" aria-label="X (Twitter)"><i class="fa-brands fa-x-twitter"></i></a>
+        </div>
+
+        <ul>
+            <li><a href="index.html">Home</a></li>
+            <li><a href="about.html">About Me</a></li>
+            <li><a href="index.html#services">Services</a></li>
+            <li><a href="projects.html">Projects</a></li>
+            <li><a href="journal.html">Journal</a></li>
+        </ul>
+
+        <p class="copyright">&copy; Yu Chuan Oh | All Rights Reserved</p>
+    </footer>
+
+    <script src="script.js"></script>
+    <script src="background.js"></script>
+    <script src="demos/fretfree.js"></script>
+</body>
+</html>
