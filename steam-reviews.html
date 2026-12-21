@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="My dissertation: 50,000 Steam reviews, VADER against a fine-tuned DistilBERT, and topic modelling to find where the review text and the thumbs-up disagree.">
+    <title>Steam Reviews: When Sentiment &amp; Rating Collide — Yu Chuan Oh</title>
+    <link rel="icon" href="brand/logo-mark.svg" type="image/svg+xml">
+    <link rel="icon" href="brand/logo-mark-256.png" type="image/png" sizes="256x256">
+    <link rel="apple-touch-icon" href="brand/apple-touch-icon.png">
+
+    <!-- The site moved to Vercel: send visitors of the old GitHub Pages address to the same page there -->
+    <script>
+        if (location.hostname === 'yc82628.github.io') {
+            location.replace('https://yuchuan.vercel.app' + location.pathname + location.search + location.hash);
+        }
+    </script>
+
+    <!-- Apply the saved light/dark theme before the page draws, so it never flashes dark first -->
+    <script>
+        try { if (localStorage.getItem('theme') === 'light') document.documentElement.classList.add('light'); } catch (e) {}
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&family=Chakra+Petch:wght@500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header class="header">
+        <a href="index.html" class="logo" aria-label="Yu Chuan, home"><img src="brand/logo-mark.svg" alt="" class="logo-mark" width="40" height="40"><span class="logo-text"><span class="logo-name">Yu Chuan</span><span class="logo-slogan">Mise en place for ML.</span></span></a>
+
+        <div class="header-right">
+            <nav class="navbar">
+                <a href="index.html">Home</a>
+                <a href="about.html">About Me</a>
+                <a href="projects.html" class="active">Projects</a>
+                <a href="journal.html">Journal</a>
+            </nav>
+
+            <button type="button" class="icon-btn" id="theme-toggle" aria-label="Switch to light mode">
+                <i class="fa-solid fa-moon"></i>
+            </button>
+
+            <button type="button" class="icon-btn" id="menu-icon" aria-label="Open menu" aria-expanded="false">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+        </div>
+    </header>
+
+    <section class="page-section">
+        <div class="doc">
+            <a href="projects.html" class="back-link">&larr; back to projects</a>
+
+            <h1>Steam Reviews: When Sentiment &amp; Rating Collide</h1>
+
+            <div class="doc-meta">
+                <span>Python</span>
+                <span>DistilBERT</span>
+                <span>VADER</span>
+                <span>BERTopic</span>
+                <span>LDA</span>
+                <span>Dissertation</span>
+            </div>
+
+            <p class="project-pitch">Every Steam review comes with a thumbs up or down. My dissertation asked what
+               happens when the words and the thumb disagree, and what people are talking about when they do. I
+               compared a word-list model (VADER) with a fine-tuned transformer (DistilBERT) on 50,000 English
+               reviews across six genres, then used topic modelling to find where text and rating split.</p>
+            <p><strong>My role:</strong> my dissertation (2026), done solo. I built the whole pipeline, from loading
+               21.7 million reviews to the models, the analysis and the figures, and I'm now making it run on
+               ordinary PCs.</p>
+        </div>
+
+        <div class="demo" id="steam-divergence">
+            <div class="demo-bar">
+                <span class="demo-title">Where the words and the thumb disagree</span>
+                <span class="pill">DistilBERT, 50,000 reviews</span>
+            </div>
+
+            <div class="demo-body">
+                <h4 class="sr-heading">By discussion topic</h4>
+                <div class="sr-bars">
+                    <div class="sr-row"><span class="sr-name">Account &amp; login</span><span class="sr-track"><span class="sr-fill" style="--v: 12.3"></span></span><span class="sr-val">12.3%</span></div>
+                    <div class="sr-row"><span class="sr-name">Subscription cost</span><span class="sr-track"><span class="sr-fill" style="--v: 12.1"></span></span><span class="sr-val">12.1%</span></div>
+                    <div class="sr-row"><span class="sr-name">Crashes</span><span class="sr-track"><span class="sr-fill" style="--v: 6.8"></span></span><span class="sr-val">6.8%</span></div>
+                    <div class="sr-row"><span class="sr-name">Refunds &amp; patches</span><span class="sr-track"><span class="sr-fill" style="--v: 6.5"></span></span><span class="sr-val">6.5%</span></div>
+                    <div class="sr-row"><span class="sr-name">Story expansions</span><span class="sr-track"><span class="sr-fill" style="--v: 5.5"></span></span><span class="sr-val">5.5%</span></div>
+                    <div class="sr-row"><span class="sr-name">Quest design</span><span class="sr-track"><span class="sr-fill" style="--v: 5.2"></span></span><span class="sr-val">5.2%</span></div>
+                    <div class="sr-row"><span class="sr-name">Controls</span><span class="sr-track"><span class="sr-fill" style="--v: 4.9"></span></span><span class="sr-val">4.9%</span></div>
+                    <div class="sr-row"><span class="sr-name">Servers</span><span class="sr-track"><span class="sr-fill" style="--v: 4.6"></span></span><span class="sr-val">4.6%</span></div>
+                    <div class="sr-row"><span class="sr-name">General praise</span><span class="sr-track"><span class="sr-fill" style="--v: 0"></span></span><span class="sr-val">0%</span></div>
+                    <div class="sr-row"><span class="sr-name">Open-world design</span><span class="sr-track"><span class="sr-fill" style="--v: 0"></span></span><span class="sr-val">0%</span></div>
+                </div>
+
+                <h4 class="sr-heading">By genre</h4>
+                <div class="sr-bars">
+                    <div class="sr-row"><span class="sr-name">Massively Multiplayer</span><span class="sr-track"><span class="sr-fill" style="--v: 5.8"></span></span><span class="sr-val">5.8%</span></div>
+                    <div class="sr-row"><span class="sr-name">RPG</span><span class="sr-track"><span class="sr-fill" style="--v: 1.9"></span></span><span class="sr-val">1.9%</span></div>
+                    <div class="sr-row"><span class="sr-name">Simulation</span><span class="sr-track"><span class="sr-fill" style="--v: 1.5"></span></span><span class="sr-val">1.5%</span></div>
+                    <div class="sr-row"><span class="sr-name">Action</span><span class="sr-track"><span class="sr-fill" style="--v: 1.4"></span></span><span class="sr-val">1.4%</span></div>
+                    <div class="sr-row"><span class="sr-name">Indie</span><span class="sr-track"><span class="sr-fill" style="--v: 1.3"></span></span><span class="sr-val">1.3%</span></div>
+                    <div class="sr-row"><span class="sr-name">Adventure</span><span class="sr-track"><span class="sr-fill" style="--v: 0.9"></span></span><span class="sr-val">0.9%</span></div>
+                </div>
+
+                <p class="callout"><strong>What it means:</strong> people rarely disagree with their own thumb about
+                   the game itself. Praise for open worlds or great RPGs matches the rating every time. The
+                   disagreement is about the service around the game: logins, subscriptions, crashes and patches.
+                   A player can love the game, write about a broken login, and still recommend it.</p>
+            </div>
+
+            <p class="demo-note">Share of reviews where DistilBERT read the text as the opposite of the reviewer's
+               own thumb, with at least 70% confidence. Genres had 8,333 reviews each. Topics come from BERTopic.
+               Much of the top of the topic list comes from one subscription MMO that needs a separate publisher
+               account, which may also explain why Massively Multiplayer leads the genres.</p>
+        </div>
+
+        <div class="doc">
+            <div class="fact-grid">
+                <div class="fact"><strong>0.891</strong><span>macro F1 for DistilBERT, against 0.717 for VADER, tested on games held out from training</span></div>
+                <div class="fact"><strong>84%</strong><span>of "not recommended" reviews caught by DistilBERT; VADER caught 47%</span></div>
+                <div class="fact"><strong>0.674</strong><span>topic coherence for BERTopic, against 0.461 for LDA, steady across 3 runs</span></div>
+                <div class="fact"><strong>21.7M</strong><span>reviews in the source data, sampled down to 50,000 English reviews</span></div>
+            </div>
+
+            <h2>How it works</h2>
+            <p><strong>Sample fairly.</strong> Steam is dominated by a few genres, so the sample takes 8,333 reviews
+               from each of six. Reviews under 15 words are dropped. The train and test sets are split by game, so
+               a model can't score well just by learning one game's character names.</p>
+            <p><strong>Clean twice.</strong> The same text goes through two cleaning streams. The word-based models
+               get lower-case, lemmatised words, keeping negations like "not" that standard stop-word lists throw
+               away. The transformer models get the text with its punctuation, case and word order intact.</p>
+            <p><strong>Read the sentiment.</strong> VADER scores each review from a fixed word list. DistilBERT is
+               fine-tuned on the reviews, with extra weight on the "not recommended" class, because 82.8% of
+               reviews are positive.</p>
+            <p><strong>Find the topics.</strong> LDA and BERTopic both group reviews into themes. BERTopic was run
+               three times with different random seeds to check its result wasn't luck.</p>
+            <p><strong>Measure the split.</strong> A review counts as divergent when DistilBERT confidently reads
+               its text as the opposite of its thumb. Those reviews are then broken down by genre and by topic.</p>
+
+            <h2>What I found</h2>
+            <p><strong>Accuracy can flatter a model.</strong> VADER scored 85.3% accuracy, which sounds fine until
+               you see that always answering "recommended" scores 82.8%. It missed more than half of the negative
+               reviews, because gamers complain with sarcasm and a word list reads "great, another crash" as
+               praise. That's why the main measure is macro F1, which weighs both classes equally.</p>
+            <p><strong>The thumb loses the service, not the game.</strong> A single yes or no folds the game and
+               everything around it into one answer, and what it drops is mostly about accounts, payments and
+               stability.</p>
+
+            <h2>Checking reviews for warning signs</h2>
+            <p>The pipeline also screens every review for signs worth a second look: the same text posted on one
+               game (3 reviews), the same text across many games (58, mostly memes), a long review written at
+               almost no playtime (0.54%), and reviews from a free copy (3.63%).</p>
+            <p>The dataset has no labels saying which reviews are fake, so none of this can be scored for
+               accuracy, and I don't call it bot detection. These are signs worth checking, not proof.</p>
+
+            <h2>Making it run on an ordinary PC</h2>
+            <p>The source file is 8&nbsp;GB, and Google Colab ran out of memory loading it, so I moved the work to my
+               laptop. The first local version climbed to 38.7&nbsp;GB of RAM before I stopped it. Since the
+               dissertation I've reworked it to fit smaller machines: it streams the data in chunks, splits it into
+               yearly files once, and picks memory settings to match the machine it's running on.</p>
+            <div class="fact-grid">
+                <div class="fact"><strong>4.5 GB</strong><span>peak RAM for a full run on a GPU laptop, in about 24 minutes</span></div>
+                <div class="fact"><strong>2.2 GB</strong><span>peak RAM on CPU only, with the same accuracy, by reusing a model trained on a GPU</span></div>
+                <div class="fact"><strong>5.6 s</strong><span>to build a sample from the yearly files, down from 145 s</span></div>
+                <div class="fact"><strong>0.818</strong><span>F1 when training on a CPU alone: lower, but still well ahead of VADER</span></div>
+            </div>
+            <p>These were measured on my laptop with a 4&nbsp;GB memory limit standing in for an 8&nbsp;GB machine.
+               I haven't tested on a real one yet.</p>
+
+            <h2>What I'd do next</h2>
+            <p>My goal is a lightweight tool that runs on an ordinary PC and helps people spot fake reviews. That
+               needs examples of reviews known to be fake, which this dataset doesn't have, so the next step is a
+               labelled set to test the warning signs against. I'd also test on a real 8&nbsp;GB machine and read
+               a few hundred divergent reviews by hand to check what the numbers suggest.</p>
+
+            <div class="doc-links">
+                <a href="https://github.com/yc82628/NTLK_model" class="btn primary" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-github"></i>View code on GitHub</a>
+                <a href="projects.html" class="btn">All projects</a>
+            </div>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <div class="social-icons">
+            <a href="https://www.linkedin.com/in/yu-chuan-oh-169a3419b/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><i class="fa-brands fa-linkedin-in"></i></a>
+            <a href="https://github.com/yc82628" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><i class="fa-brands fa-github"></i></a>
+            <a href="https://x.com/YC82628" target="_blank" rel="noopener noreferrer" aria-label="X (Twitter)"><i class="fa-brands fa-x-twitter"></i></a>
+        </div>
+
+        <ul>
+            <li><a href="index.html">Home</a></li>
+            <li><a href="about.html">About Me</a></li>
+            <li><a href="index.html#services">Services</a></li>
+            <li><a href="projects.html">Projects</a></li>
+            <li><a href="journal.html">Journal</a></li>
+        </ul>
+
+        <p class="copyright">&copy; Yu Chuan Oh | All Rights Reserved</p>
+    </footer>
+
+    <script src="script.js"></script>
+    <script src="background.js"></script>
+</body>
+</html>

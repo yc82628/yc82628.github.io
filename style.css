@@ -1466,6 +1466,42 @@ kbd{
     .ff-raw, .ff-shown{ font-size: 20px; }
 }
 
+/* -- Steam Reviews: divergence bars ---------------------------------------- */
+.sr-heading{
+    font: 500 12px var(--mono);
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin: 4px 0 12px;
+}
+.sr-bars{ display: grid; gap: 8px; margin-bottom: 24px; }
+.sr-row{
+    display: grid;
+    grid-template-columns: 170px 1fr 52px;
+    align-items: center;
+    gap: 12px;
+    font-size: 14px;
+}
+.sr-name{ color: var(--text); }
+.sr-track{
+    height: 12px;
+    border-radius: 6px;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    overflow: hidden;
+}
+.sr-fill{
+    display: block;
+    height: 100%;
+    width: calc(var(--v) / 13 * 100%);   /* one scale (0-13%) for every bar, so topics and genres compare */
+    background: var(--accent);
+}
+.sr-val{ font: 500 13px var(--mono); color: var(--muted); text-align: right; }
+@media (max-width: 560px){
+    .sr-row{ grid-template-columns: 1fr 48px; gap: 4px 10px; }
+    .sr-name{ grid-column: 1 / -1; }
+}
+
 /* Facts / numbers row under a demo */
 .fact-grid{
     display: grid;
