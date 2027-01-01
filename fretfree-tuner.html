@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="FretFree Tuner: a free tuner for guitar, bass and ukulele that keeps the right octave on fading low strings.">
+    <meta name="description" content="FretFree Tuner: a free tuner for guitar, bass and ukulele that keeps the right octave on fading low strings, plus a songwriting helper that hears your chords and finds the key.">
     <title>FretFree Tuner — Yu Chuan Oh</title>
     <link rel="icon" href="brand/logo-mark.svg" type="image/svg+xml">
     <link rel="icon" href="brand/logo-mark-256.png" type="image/png" sizes="256x256">
@@ -66,7 +66,8 @@
 
             <p class="project-pitch">A free tuner for guitar, bass and ukulele, with no ads, accounts or subscriptions.
                It runs in the browser and as an Android app, and it keeps the right octave on low strings even
-               through a laptop or phone mic.</p>
+               through a laptop or phone mic. A songwriting helper (beta) listens to what you play, finds the key
+               and suggests chords that fit.</p>
             <p><strong>My role:</strong> a solo project. I built the pitch detection, the interface, the Android
                build and the automated releases, and tested it on my own guitar.</p>
 
@@ -123,7 +124,7 @@
                 <div class="fact"><strong>3</strong><span>instruments (guitar, bass, ukulele) plus a chromatic mode</span></div>
                 <div class="fact"><strong>21</strong><span>tunings, from Drop D and DADGAD to 5-string bass and baritone ukulele</span></div>
                 <div class="fact"><strong>0</strong><span>wrong-octave readings shown across the real guitar recordings</span></div>
-                <div class="fact"><strong>8</strong><span>releases in 10 days, each Android app built and signed automatically</span></div>
+                <div class="fact"><strong>9</strong><span>releases in 3 weeks, each Android app built and signed automatically</span></div>
             </div>
 
             <h2>How it works</h2>
@@ -142,6 +143,22 @@
             <p><strong>Ship it.</strong> The same web app is wrapped into an Android app with Capacitor. GitHub
                Actions builds, signs and publishes the APK for every version tag, and the web version goes to
                GitHub Pages.</p>
+
+            <h2>Songwriting helper (beta)</h2>
+            <p>Version 0.7.0 adds a second screen for writing songs. Strum some chords or play a riff, and it shows
+               each chord or note as you play it, suggests the likely key ("Sounds like G major, or E minor"), and lists
+               the chords of that key with guitar finger shapes, including an easier version of hard barre chords like F.
+               Tap a chord for a few ideas of what often comes next, each with a short reason, such as "resolves home".</p>
+            <p><strong>Hearing chords.</strong> The tuner's detector finds one pitch, so a strummed chord confuses it.
+               The helper takes about a third of a second of sound, splits it into frequencies and explains the peaks
+               one note at a time, removing each note's overtones before looking for the next. Knocks on the guitar or
+               desk are ignored because they aren't mostly notes and don't ring long enough.</p>
+            <p><strong>Finding the key.</strong> It adds up how long each of the 12 notes rings and compares that with
+               the usual note pattern of all 24 major and minor keys (the Krumhansl&ndash;Schmuckler method). When two
+               keys are close it says "Maybe&hellip;" instead of sounding sure.</p>
+            <p><strong>Suggest, never correct.</strong> The helper explains but never changes your song. You can pick
+               any key yourself, and notes outside the key are marked "outside", not wrong. Like the tuner, it works
+               offline and listens on the device only.</p>
 
             <h2>What I learned</h2>
             <p>I found the octave bugs by playing a real guitar into a laptop mic, not with clean test tones. So I
