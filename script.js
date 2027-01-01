@@ -74,13 +74,13 @@ const typed = document.querySelector('#typed');
 const article = document.querySelector('#typed-article');
 
 if (typed) {
-    // Matches the CV title: AI / ML Engineer, computer vision, full-stack products.
+    // Matches the CV titles: AI Engineer, AI / ML Engineer, Data Analyst, plus full-stack (solo builds).
     // The article is stored, not guessed: "an ML Engineer" ("em-el") breaks a vowel rule.
     const ROLES = [
         ['an', 'AI Engineer'],
         ['an', 'ML Engineer'],
-        ['a', 'Computer Vision Engineer'],
-        ['a', 'Full-Stack Builder'],
+        ['a', 'Data Analyst'],
+        ['a', 'Full-Stack Developer'],
     ];
     const roles = ROLES.map(([, role]) => role);
 

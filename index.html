@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Yu Chuan Oh — former chef turned AI & full-stack engineer. Projects, services and journal.">
+    <meta name="description" content="Yu Chuan Oh, AI Engineer: LLM agents and the full-stack apps around them, built end to end. Projects, demos and journal.">
     <title>Yu Chuan Oh — Portfolio</title>
     <link rel="icon" href="brand/logo-mark.svg" type="image/svg+xml">
     <link rel="icon" href="brand/logo-mark-256.png" type="image/png" sizes="256x256">
@@ -59,7 +59,7 @@
                  when needed. Screen readers skip the animation and read the .sr-only sentence instead. -->
             <h3 class="text-animation">
                 <span aria-hidden="true">I'm <span id="typed-article">an</span> <span class="typed" id="typed">AI Engineer</span><span class="cursor"></span></span>
-                <span class="sr-only">I'm an AI and ML Engineer, Computer Vision Engineer and Full-Stack Builder</span>
+                <span class="sr-only">I'm an AI Engineer, ML Engineer, Data Analyst and Full-Stack Developer</span>
             </h3>
 
             <p class="intro">
@@ -93,7 +93,7 @@
         <span class="eyebrow">selected work</span>
         <h2 class="heading">Featured <span>Projects</span></h2>
 
-        <!-- Spotlight: the newest and only live project, full width above the other three -->
+        <!-- Spotlight: the only live project, full width above the other four -->
         <a href="sigpath.html" class="work-card spotlight">
             <img src="demos/img/sigpath-home.jpg" width="1600" height="764" loading="lazy"
                  alt="SigPath home page with the slogan Deal Go – Scam Towed and a product search box">
@@ -108,6 +108,20 @@
         </a>
 
         <div class="work-grid">
+            <a href="https://yc82628.github.io/sigpath-voice/" class="work-card" target="_blank" rel="noopener">
+                <h3>SigPath Voice</h3>
+                <div class="work-tags"><span>TypeScript</span><span>Node.js</span><span>Retell AI</span></div>
+                <p>A phone support agent that looks up orders, opens tickets and hands callers to a person through signed webhooks. Its call log flags timeouts, failed tools and made-up answers.</p>
+                <span class="work-open">Open the call log demo</span>
+            </a>
+
+            <a href="daytonator.html" class="work-card">
+                <h3>Daytonator</h3>
+                <div class="work-tags"><span>Python</span><span>HTML</span></div>
+                <p>Catches AI coding agents installing hallucinated, malware-registered packages. Top 10 at the Daytona AI Builder Hackathon.</p>
+                <span class="work-open">View project</span>
+            </a>
+
             <a href="medical-imaging.html" class="work-card">
                 <h3>Medical Imaging</h3>
                 <div class="work-tags"><span>Python</span><span>PyTorch</span><span>FastAPI</span></div>
@@ -115,27 +129,14 @@
                 <span class="work-open">View project</span>
             </a>
 
-            <a href="daytonator.html" class="work-card">
-                <h3>Daytonator</h3>
-                <div class="work-tags"><span>Python</span><span>HTML</span></div>
-                <p>Catches AI coding agents installing hallucinated, malware-registered packages.</p>
+            <a href="steam-reviews.html" class="work-card">
+                <h3>Steam Reviews</h3>
+                <div class="work-tags"><span>Python</span><span>DistilBERT</span><span>BERTopic</span></div>
+                <p>My dissertation: where 50,000 Steam reviews disagree with their own thumbs-up. A fine-tuned DistilBERT reached 0.891 macro F1, against 0.717 for VADER.</p>
                 <span class="work-open">View project</span>
             </a>
 
-            <a href="router-rumble.html" class="work-card">
-                <h3>Router Rumble</h3>
-                <div class="work-tags"><span>JavaScript</span><span>Node.js</span><span>Socket.IO</span></div>
-                <p>A live co-op party game from the Codex Hackathon: phones become the controllers and the devices on a Wi-Fi network the team must keep alive.</p>
-                <span class="work-open">View project</span>
-            </a>
-
-            <a href="midknight-watcher.html" class="work-card">
-                <h3>AI Agent 42</h3>
-                <div class="work-tags"><span>Python</span><span>Qwen</span></div>
-                <p>An autonomous coding agent built with a teammate. I monitored its overnight run and handled the morning recovery.</p>
-                <span class="work-open">View project</span>
-            </a>
-        </div>
+       </div>
 
         <div class="center">
             <a href="projects.html" class="btn primary">See all projects &rarr;</a>
@@ -148,28 +149,28 @@
 
         <div class="services-container">
             <div class="service-box">
-                <h4>Data Analyst</h4>
-                <p>Turning raw, messy data into something a person can actually act on. Cleaning and reshaping
-                   datasets in Python, then presenting the result so the finding is obvious.</p>
+                <h4>AI Agents &amp; LLMs</h4>
+                <p>Agents that call real tools and know when to hand over: a phone support agent on Retell AI with
+                   signed webhooks, LLMs like Qwen wired into real apps, and logs that catch made-up answers and
+                   failed tool calls.</p>
             </div>
 
             <div class="service-box">
-                <h4>Full Stack Developer</h4>
-                <p>Hand-written HTML, CSS and JavaScript on the front end, Python services and APIs behind it.
-                   Responsive pages that work on a phone, and backends that cope with data that never arrives
-                   in the shape the docs promised.</p>
+                <h4>Full-Stack Builds</h4>
+                <p>I usually build alone, so I build all of it: Next.js and TypeScript or hand-written HTML, CSS and
+                   JavaScript on the front end, Node.js and Python services behind it, and tests around both.</p>
             </div>
 
             <div class="service-box">
-                <h4>Testing</h4>
-                <p>The kitchen habit that transferred most directly: check it before it leaves the pass.
-                   Writing test cases, hunting edge cases, and reproducing a bug before fixing it.</p>
+                <h4>Machine Learning</h4>
+                <p>Training and evaluating models in PyTorch and Hugging Face, from computer vision to text. I test
+                   them the hard way: on a new clinic, on held-out games, with calibration checked.</p>
             </div>
 
             <div class="service-box">
-                <h4>AI Engineering</h4>
-                <p>Practical AI/LLM integration: building my own agents, wiring models like Qwen into real apps,
-                   and applied machine learning, from spotting hallucinated packages to grading retina scans.</p>
+                <h4>Data Pipelines</h4>
+                <p>Cleaning messy real-world data in Python and making it fit the machine: streaming an 8&nbsp;GB,
+                   21.7-million-row dataset in chunks so the whole pipeline fits in under 5&nbsp;GB of RAM.</p>
             </div>
         </div>
     </section>
