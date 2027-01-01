@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="My two years as a chef, from restaurant lines to a bakery counter, and the habits I brought from the kitchen into code.">
+    <title>My kitchen days — Yu Chuan Oh</title>
+    <link rel="icon" href="brand/logo-mark.svg" type="image/svg+xml">
+    <link rel="icon" href="brand/logo-mark-256.png" type="image/png" sizes="256x256">
+    <link rel="apple-touch-icon" href="brand/apple-touch-icon.png">
+
+    <!-- The site moved to Vercel: send visitors of the old GitHub Pages address to the same page there -->
+    <script>
+        if (location.hostname === 'yc82628.github.io') {
+            location.replace('https://yuchuan.vercel.app' + location.pathname + location.search + location.hash);
+        }
+    </script>
+
+    <!-- Apply the saved light/dark theme before the page draws, so it never flashes dark first -->
+    <script>
+        try { if (localStorage.getItem('theme') === 'light') document.documentElement.classList.add('light'); } catch (e) {}
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&family=Chakra+Petch:wght@500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header class="header">
+        <a href="index.html" class="logo" aria-label="Yu Chuan, home"><img src="brand/logo-mark.svg" alt="" class="logo-mark" width="40" height="40"><span class="logo-text"><span class="logo-name">Yu Chuan</span><span class="logo-slogan">Mise en place for ML.</span></span></a>
+
+        <div class="header-right">
+            <nav class="navbar">
+                <a href="index.html">Home</a>
+                <a href="about.html">About Me</a>
+                <a href="projects.html">Projects</a>
+                <a href="journal.html" class="active">Journal</a>
+            </nav>
+
+            <button type="button" class="icon-btn" id="theme-toggle" aria-label="Switch to light mode">
+                <i class="fa-solid fa-moon"></i>
+            </button>
+
+            <button type="button" class="icon-btn" id="menu-icon" aria-label="Open menu" aria-expanded="false">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+        </div>
+    </header>
+
+    <section class="page-section">
+        <div class="doc">
+            <a href="journal.html" class="back-link">&larr; back to journal</a>
+
+            <h1>My kitchen days</h1>
+
+            <div class="doc-meta">
+                <span>2020</span>
+                <span>kitchen</span>
+                <span>career change</span>
+                <span>2 min read</span>
+            </div>
+
+            <p class="project-pitch">Before I ever opened a code editor, I spent two years in kitchens: high-volume
+               restaurant lines, café prep and retail bakery work. This is what those years looked like, and what I
+               carried out of them.</p>
+
+            <h2>Where it started</h2>
+            <p>I started as a chef in 2020. Over the next two years I moved between kitchens: the rush of a busy
+               restaurant line, the early quiet of café prep, and the counter of a retail bakery. Each place ran at a
+               different pace, but the rule was always the same: everything in its place before service, no wasted
+               motion, and a plate that's right the first time, because once it leaves the pass there's no second
+               chance.</p>
+
+            <h2>Mise en place</h2>
+            <p>Every shift started the same way: set up before you start. Know where everything is, prep what you'll
+               need, and have your station ready before the first ticket comes in. When service starts, there's no
+               time to go looking for anything.</p>
+
+            <h2>Check it before it leaves the pass</h2>
+            <p>Nothing went out without being looked over. The pass is the last moment you can catch a mistake;
+               after that, the customer finds it for you.</p>
+
+            <h2>Service doesn't stop</h2>
+            <p>Some nights three things break at once. A kitchen teaches you to stay calm, keep working the problem
+               and keep the plates going out, instead of panicking about it.</p>
+
+            <h2>From the kitchen to the keyboard</h2>
+            <p>In October 2023 I started a Computer Science degree at BSBI in Berlin, and I graduated in October
+               2026. The discipline came with me. These days the mise en place is a clean project structure, and the
+               rush is a deadline instead of a dinner service. I used to serve tables their meals; now I serve APIs
+               their requests.</p>
+
+            <div class="doc-links">
+                <a href="about.html" class="btn primary">More about me</a>
+                <a href="journal.html" class="btn">All journal entries</a>
+            </div>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <div class="social-icons">
+            <a href="https://www.linkedin.com/in/yu-chuan-oh-169a3419b/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><i class="fa-brands fa-linkedin-in"></i></a>
+            <a href="https://github.com/yc82628" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><i class="fa-brands fa-github"></i></a>
+            <a href="https://x.com/YC82628" target="_blank" rel="noopener noreferrer" aria-label="X (Twitter)"><i class="fa-brands fa-x-twitter"></i></a>
+        </div>
+
+        <ul>
+            <li><a href="index.html">Home</a></li>
+            <li><a href="about.html">About Me</a></li>
+            <li><a href="index.html#services">Services</a></li>
+            <li><a href="projects.html">Projects</a></li>
+            <li><a href="journal.html">Journal</a></li>
+        </ul>
+
+        <p class="copyright">&copy; Yu Chuan Oh | All Rights Reserved</p>
+    </footer>
+
+    <script src="script.js"></script>
+    <script src="background.js"></script>
+</body>
+</html>
