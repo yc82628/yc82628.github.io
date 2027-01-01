@@ -105,9 +105,9 @@
             </div>
 
             <p class="demo-note">Same rules and numbers as my original Python code: field size, paddle positions,
-               ball speed, bounce and scoring lines, and 20-unit paddle moves. Start/Pause, touch controls and the
-               game AI were added for this web version. The computer players only press the same 20-unit moves
-               a person can.</p>
+               ball speed, bounce and scoring lines. Start/Pause, touch controls, smooth paddle movement and the
+               game AI were added for this web version. Each computer player presses up, stay or down at a fixed
+               rate and glides between presses.</p>
         </div>
 
         <div class="doc">
@@ -124,14 +124,16 @@
                slower than a person can.</p>
             <p><strong>Predictive (normal and hard).</strong> It follows the ball's path ahead of time, bounces included,
                to work out where the ball will arrive, then aims there with a random error picked once per rally.
-               Hard presses faster and misses its aim by less, but still lets about 1 ball in 20 through. Turn on <em>Show the AI's aim</em> to see the
+               Hard presses faster and misses its aim by less, but still lets about 1 ball in 70 through. Turn on <em>Show the AI's aim</em> to see the
                path and the spot each computer player is steering for.</p>
             <p><strong>Adaptive.</strong> The same predictor, but its aim gets sloppier when it's ahead and sharper
                when it's behind, so games stay close.</p>
             <p><strong>Neural net, trained by neuroevolution.</strong> A tiny network (6 inputs, 6 hidden neurons,
                1 output) sees the ball's position and direction and its own paddle, and answers up, stay or down.
+               It reacts faster than any other computer player, and the built-in net misses about 1 ball in 5,000.
                <em>Train the AI</em> trains one from scratch in your browser: 50 random nets play against a perfect
-               wall, the 10 that return the ball most often are kept, and their children (mixed weights plus small
+               wall from 9 starting heights, with serves at the wall and straight at the net. The 10 that return
+               the ball most often are kept, and their children (mixed weights plus small
                random changes) fill the next generation. The best net so far plays live while it learns.</p>
             <p><strong>AI vs AI.</strong> Until someone presses Start, the normal computer plays the neural net.</p>
             <p><strong>Commentary.</strong> With <em>Commentary</em> on, points and long rallies go to a small server
