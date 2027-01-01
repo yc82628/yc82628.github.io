@@ -1,0 +1,7 @@
+{
+  "private": true,
+  "description": "Static portfolio site. The only dependency is for the Pong commentary function in api/.",
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0"
+  }
+}
