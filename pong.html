@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Pong: my first Python project, playable in the browser.">
+    <meta name="description" content="Pong: my first Python project, playable in the browser against game AI opponents.">
     <title>Pong — Yu Chuan Oh</title>
     <link rel="icon" href="brand/logo-mark.svg" type="image/svg+xml">
     <link rel="icon" href="brand/logo-mark-256.png" type="image/png" sizes="256x256">
@@ -60,6 +60,7 @@
                 <span>Python</span>
                 <span>turtle graphics</span>
                 <span>first project</span>
+                <span>game AI</span>
             </div>
 
             <p class="project-pitch">My first ever coding project: the classic two-player Pong, written in Python with
@@ -81,16 +82,32 @@
 
                 <div class="pong-controls">
                     <button type="button" class="btn primary" id="pong-start">Start</button>
-                    <button type="button" class="btn" id="pong-cpu" aria-pressed="true">Player B: computer</button>
+                    <label class="pong-select">Player B
+                        <select id="pong-opponent">
+                            <option value="human">Human (&uarr;/&darr;)</option>
+                            <option value="easy">Computer: easy</option>
+                            <option value="normal" selected>Computer: normal</option>
+                            <option value="hard">Computer: hard</option>
+                            <option value="adaptive">Computer: adaptive</option>
+                            <option value="neural">Computer: neural net</option>
+                        </select>
+                    </label>
                     <button type="button" class="btn" id="pong-reset">Reset</button>
                 </div>
-                <p class="keys">Player A: <kbd>W</kbd> <kbd>S</kbd> &nbsp;·&nbsp; Player B: <kbd>&uarr;</kbd> <kbd>&darr;</kbd>
+                <div class="pong-controls">
+                    <button type="button" class="btn" id="pong-aim" aria-pressed="false">Show the AI's aim</button>
+                    <button type="button" class="btn" id="pong-train">Train the AI</button>
+                    <button type="button" class="btn" id="pong-talk" aria-pressed="false">Commentary</button>
+                </div>
+                <p class="keys">Player A: <kbd>W</kbd> <kbd>S</kbd> &nbsp;·&nbsp; Player B, if human: <kbd>&uarr;</kbd> <kbd>&darr;</kbd>
                    &nbsp;·&nbsp; On a phone: drag on the field</p>
+                <p class="pong-status" id="pong-status" aria-live="polite"></p>
             </div>
 
             <p class="demo-note">Same rules and numbers as my original Python code: field size, paddle positions,
-               ball speed, bounce and scoring lines, and 20-unit paddle moves. The computer opponent, Start/Pause
-               and touch controls were added for this web version.</p>
+               ball speed, bounce and scoring lines, and 20-unit paddle moves. Start/Pause, touch controls and the
+               game AI were added for this web version. The computer players only press the same 20-unit moves
+               a person can.</p>
         </div>
 
         <div class="doc">
@@ -101,6 +118,25 @@
                the middle, heading the other way.</p>
             <p><strong>Collision.</strong> When the ball reaches a paddle's x position and is within 40 units of its
                centre, <code>dx</code> flips and it bounces back.</p>
+
+            <h2>The game AI</h2>
+            <p><strong>Rule-based (easy).</strong> The paddle chases wherever the ball is right now, pressing a little
+               slower than a person can.</p>
+            <p><strong>Predictive (normal and hard).</strong> It follows the ball's path ahead of time, bounces included,
+               to work out where the ball will arrive, then aims there with a random error picked once per rally.
+               Hard presses faster and misses its aim by less, but still lets about 1 ball in 20 through. Turn on <em>Show the AI's aim</em> to see the
+               path and the spot each computer player is steering for.</p>
+            <p><strong>Adaptive.</strong> The same predictor, but its aim gets sloppier when it's ahead and sharper
+               when it's behind, so games stay close.</p>
+            <p><strong>Neural net, trained by neuroevolution.</strong> A tiny network (6 inputs, 6 hidden neurons,
+               1 output) sees the ball's position and direction and its own paddle, and answers up, stay or down.
+               <em>Train the AI</em> trains one from scratch in your browser: 50 random nets play against a perfect
+               wall, the 10 that return the ball most often are kept, and their children (mixed weights plus small
+               random changes) fill the next generation. The best net so far plays live while it learns.</p>
+            <p><strong>AI vs AI.</strong> Until someone presses Start, the normal computer plays the neural net.</p>
+            <p><strong>Commentary.</strong> With <em>Commentary</em> on, points and long rallies go to a small server
+               function that asks a language model (Claude) for one line of commentary. The API key stays on
+               the server, and the function only accepts game numbers, not free text.</p>
 
             <h2>What I'd do differently now</h2>
             <p>Looking back at my first project, a few things stand out:</p>

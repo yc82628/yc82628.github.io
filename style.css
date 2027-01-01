@@ -1294,11 +1294,39 @@ a.journal-card:hover .work-open{
     gap: 10px;
     margin-top: 16px;
 }
+.pong-controls .btn[aria-pressed="true"]{
+    background: var(--accent-ink);
+    border-color: var(--accent-ink);
+    color: var(--on-accent);
+}
+.pong-select{
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font: 600 14px var(--sans);
+    color: var(--muted);
+}
+.pong-select select{
+    font: 600 14px var(--sans);
+    padding: 8px 14px;
+    border-radius: 999px;
+    border: 2px solid var(--accent);
+    color: var(--text);
+    background: var(--surface);
+    cursor: pointer;
+}
 .keys{
     text-align: center;
     margin-top: 12px;
     font-size: 13.5px;
     color: var(--muted);
+}
+.pong-status{
+    min-height: 1.6em;         /* keeps the page from jumping when a line appears */
+    margin-top: 10px;
+    text-align: center;
+    font: 500 14px var(--mono);
+    color: var(--accent-ink);
 }
 kbd{
     font: 500 12px var(--mono);
