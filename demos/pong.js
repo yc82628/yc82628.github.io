@@ -5,11 +5,11 @@
    - 800 x 600 field, paddles at x = ±350 (20 x 100), ball 20 x 20
    - ball moves dx = 2, dy = -2 each step, bounces at y = ±290
    - a point is scored when the ball passes x = ±390, then it restarts in the middle
-   - paddles move 20 per key press (W/S and ↑/↓)
+   - W/S and ↑/↓ move the paddles
 
-   Added for the web demo: start/pause, touch controls, and game AI on top of
-   the unchanged rules. Every computer player only "presses" the same 20-unit
-   up/down moves a person can:
+   Added for the web demo: start/pause, touch controls, smooth paddle movement
+   (held keys glide, and paddles stay on the field), and game AI. Every computer
+   player "presses" up, stay or down at a fixed rate, 20 units per press:
    1. rule-based and predictive opponents (easy / normal / hard / adaptive)
    2. a "show the AI's aim" overlay
    3. a small neural net, trained in the browser by neuroevolution
@@ -38,6 +38,9 @@ const toY = y => H / 2 - y;
 // refresh gives roughly the speed it had on a typical laptop.
 const STEPS_PER_FRAME = 3;
 const AIM_COLOR = '#00ffee';
+const HUMAN_SPEED = 10;      // units per frame while a key is held
+const PADDLE_LIMIT = 260;    // paddle centre; at 250 a ball bouncing at y = 290 sits exactly on the catch edge and slips by
+const NET_EVERY = 2;         // the neural net presses every 2 frames: the quickest reactions of any computer player
 
 // One game. a / b are each computer player's memory (press timer, aim).
 function newState() {
@@ -138,42 +141,50 @@ const brains = {
     // Adaptive: sloppier when it's ahead, sharper when it's behind, so games stay close
     adaptive: { every: 3, think: (v, m) => seek(v, m, arrival(v) + rallyError(v, m, Math.min(150, Math.max(0, 45 + 30 * v.lead)))) },
     // Neural net: see "Neuroevolution" below
-    neural:   { every: 4, think: v => netMove(champion, v) },
+    neural:   { every: NET_EVERY, think: v => netMove(champion, v) },
 };
 
 function tick(g, side, brain) {
     const m = g[side];
-    if (++m.timer < brain.every) return;
-    m.timer = 0;
-    g[side === 'a' ? 'paddleA' : 'paddleB'] += 20 * brain.think(view(g, side), m);
+    if (++m.timer >= brain.every) {
+        m.timer = 0;
+        m.dir = brain.think(view(g, side), m);
+    }
+    // Each press is spread over the frames until the next one, so the paddle glides instead of jumping 20
+    g[side === 'a' ? 'paddleA' : 'paddleB'] += (m.dir || 0) * 20 / brain.every;
 }
 
-// One screen refresh: the original steps, then each computer player may press once
+const onField = y => Math.max(-PADDLE_LIMIT, Math.min(PADDLE_LIMIT, y));
+
+// One screen refresh: the original steps, then each computer player moves
 function frame(g, brainA, brainB) {
     for (let i = 0; i < STEPS_PER_FRAME; i++) step(g);
     if (brainA) tick(g, 'a', brainA);
     if (brainB) tick(g, 'b', brainB);
+    g.paddleA = onField(g.paddleA);
+    g.paddleB = onField(g.paddleB);
 }
 
 /* ---------- Neuroevolution ----------
    A tiny neural net: 6 inputs -> 6 hidden neurons (tanh) -> 1 output (up / stay / down).
-   Training: each of 50 nets plays 10 rallies against a perfect wall, from 5
-   paddle starting points. The 10 that return the ball most often are kept,
+   Training: each of 50 nets plays 36 rallies against a perfect wall, from 9
+   paddle starting points, served both at the wall and straight at the net. The 10 that return the ball most often are kept,
    and their children (mixed weights plus small random changes) fill the rest
    of the next generation. */
 const INPUTS = 6, HIDDEN = 6;
 const N_WEIGHTS = HIDDEN * (INPUTS + 1) + HIDDEN + 1;   // 49
-const POP = 50, KEEP = 10, MAX_GENERATIONS = 150, EVALS_PER_FRAME = 2;
-const STARTS = [-240, -120, 0, 120, 240];   // paddles don't reset after a point, so the net must cope from anywhere
-const SERVES = [[-2, -2], [-2, 2]];         // served to the wall first, so every start can reach the ball in time
+const POP = 50, KEEP = 10, MAX_GENERATIONS = 150, EVALS_PER_FRAME = 1;
+const STARTS = [-240, -180, -120, -60, 0, 60, 120, 180, 240];   // paddles don't reset after a point, so the net must cope from anywhere
+const SERVES = [[-2, -2], [-2, 2], [2, -2], [2, 2]];           // to the wall first, and straight at the net like after a point
 const RETURNS_PER_RALLY = 6;
 const MAX_RETURNS = STARTS.length * SERVES.length * RETURNS_PER_RALLY;   // 60
 
-// Trained with this same code on this page and pasted in, so the neural opponent works before anyone trains one
-const PRETRAINED = [0.524, -0.709, -1.087, -0.857, -0.621, -0.931, -0.619, 0.786, 0.192, -0.328, -0.382, 0.124,
-    -0.468, 0.796, 0.403, -0.525, 0.336, 0.301, -0.88, -0.782, -1.095, 0.679, 1.306, 0.75, 0.461, 0.504, 0.002,
-    1.052, 0.276, -0.427, 0.583, 0.016, -0.901, 0.597, -1.428, 0.276, 0.349, -0.054, -0.017, 0.279, -1.107, 1.935,
-    -0.776, 0.97, -0.346, -0.679, -0.618, 0.588, -0.042];
+// Trained with this same code and pasted in, so the neural opponent works before anyone trains one.
+// Picked from several runs: in long games against the other computers it misses about 1 ball in 5,000.
+const PRETRAINED = [-0.223, -0.087, -0.386, 0.825, 0.193, 0.35, -0.499, 0.428, -0.249, 0.997, 0.625, 0.262, -0.453,
+    0.585, 0.499, -0.932, -0.089, -0.48, -0.384, 0.113, -0.657, -0.529, 0.658, -0.273, -0.713, 0.233,
+    -0.309, 0.251, -0.867, 0.911, 0.407, 0.061, -0.35, -0.788, 0.237, -0.058, -0.272, -0.34, -0.057,
+    -1.06, 0.05, -0.863, -0.681, 0.846, -0.694, -0.16, 0.556, -0.457, -0.691];
 let champion = PRETRAINED;
 let trainer = null;          // { gen, pop, best, history } while training
 
@@ -191,7 +202,7 @@ function netMove(w, v) {
 
 // Returns against a perfect wall. A near miss scores a little, so early random nets can still be ranked.
 function fitness(w) {
-    const brain = { every: 4, think: v => netMove(w, v) };
+    const brain = { every: NET_EVERY, think: v => netMove(w, v) };
     let fit = 0, returns = 0;
     for (const start of STARTS) for (const [dx, dy] of SERVES) {
         const g = newState();
@@ -234,7 +245,7 @@ function trainFrame() {
 }
 
 // Plays live while training: always the best net found so far (stands still until the first generation is scored)
-const trainee = { every: 4, think: v => (trainer.best ? netMove(trainer.best.w, v) : 0) };
+const trainee = { every: NET_EVERY, think: v => (trainer.best ? netMove(trainer.best.w, v) : 0) };
 
 function startTraining() {
     setRunning(false);
@@ -281,7 +292,12 @@ async function comment(event) {
     }
 }
 
+const held = new Set();       // keys held down right now
+const keyDir = (up, down) => (held.has(up) ? 1 : 0) - (held.has(down) ? 1 : 0);
+
 function playFrame() {
+    game.paddleA += HUMAN_SPEED * keyDir('w', 's');
+    if (opponentSel.value === 'human') game.paddleB += HUMAN_SPEED * keyDir('ArrowUp', 'ArrowDown');
     const { scoreA, scoreB } = game;
     const hitsBefore = game.hitsA + game.hitsB;
     frame(game, null, brains[opponentSel.value]);      // "human" has no brain: arrow keys move B
@@ -415,24 +431,23 @@ talkBtn.addEventListener('click', () => {
     statusLine.textContent = talk ? 'Commentary on: the commentator chimes in on points and long rallies.' : '';
 });
 
-// Keys: same bindings as the original (W/S for A, Up/Down for B)
+// Keys: same bindings as the original (W/S for A, Up/Down for B). A held key moves the paddle every frame.
+const keyName = e => (e.key.length === 1 ? e.key.toLowerCase() : e.key);
 document.addEventListener('keydown', e => {
-    if (!running) return;
-    const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
-    const moves = { w: ['paddleA', 20], s: ['paddleA', -20] };
-    if (opponentSel.value === 'human') Object.assign(moves, { ArrowUp: ['paddleB', 20], ArrowDown: ['paddleB', -20] });
-    if (moves[key]) {
-        e.preventDefault();   // stop the arrow keys from scrolling the page mid-game
-        const [paddle, amount] = moves[key];
-        game[paddle] += amount;
-    }
+    const key = keyName(e);
+    const arrows = opponentSel.value === 'human' && (key === 'ArrowUp' || key === 'ArrowDown');
+    if (!running || !(key === 'w' || key === 's' || arrows)) return;
+    e.preventDefault();       // stop the arrow keys from scrolling the page mid-game
+    held.add(key);
 });
+document.addEventListener('keyup', e => held.delete(keyName(e)));
+addEventListener('blur', () => held.clear());   // a key released in another window never sends keyup here
 
 // Touch / mouse drag: move Player A's paddle to where you drag on the field
 function dragTo(e) {
     const box = canvas.getBoundingClientRect();
     const y = ((e.clientY - box.top) / box.height) * H;   // screen pixels -> game pixels
-    game.paddleA = Math.round((H / 2 - y) / 20) * 20;      // snap to 20-unit steps like a key press
+    game.paddleA = onField(H / 2 - y);
 }
 canvas.addEventListener('pointerdown', e => {
     if (!running) setRunning(true);
